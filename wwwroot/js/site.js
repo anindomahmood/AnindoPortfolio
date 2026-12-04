@@ -148,4 +148,42 @@
     } else {
         revealEls.forEach(function (el) { el.classList.add('is-visible'); });
     }
+
+    // ---------- 7. Navbar: highlight the section you are on ----------
+    const navItems = Array.from(document.querySelectorAll('.nav-links > a[href*="#"]:not(.btn)'));
+
+    function setCurrent(id) {
+        navItems.forEach(function (a) {
+            const on = id !== null && a.getAttribute('href').split('#')[1] === id;
+            a.classList.toggle('is-current', on);
+            if (on) a.setAttribute('aria-current', 'location');
+            else a.removeAttribute('aria-current');
+        });
+    }
+
+    // A research detail page (/research/...) belongs to "Research"
+    if (/^\/research\//i.test(location.pathname)) setCurrent('research');
+
+    const sections = navItems
+        .map(function (a) { return document.getElementById(a.getAttribute('href').split('#')[1]); })
+        .filter(Boolean);
+
+    if (sections.length && 'IntersectionObserver' in window) {
+        const visible = new Map();
+        const spy = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) { visible.set(e.target.id, e.isIntersecting); });
+            // The first section (top to bottom) that crosses the middle band of the screen
+            const current = sections.find(function (sec) { return visible.get(sec.id); });
+            if (current) setCurrent(current.id);
+            else if (window.scrollY + window.innerHeight * 0.4 < sections[0].offsetTop) setCurrent(null);   // back at the top
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        sections.forEach(function (sec) { spy.observe(sec); });
+
+        // Scrolled to the very bottom: the last section (Contact) is the one on screen
+        window.addEventListener('scroll', function () {
+            if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+                setCurrent(sections[sections.length - 1].id);
+            }
+        }, { passive: true });
+    }
 })();

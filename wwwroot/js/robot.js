@@ -70,7 +70,18 @@
     });
 
     // ----- Move: drag, or just follow the cursor with the eyes -----
+    let moveEvent = null, moveQueued = false;
     stage.addEventListener('pointermove', function (e) {
+        moveEvent = e;
+        if (moveQueued) return;
+        moveQueued = true;
+        requestAnimationFrame(function () {
+            moveQueued = false;
+            onMove(moveEvent);
+        });
+    });
+
+    function onMove(e) {
         const p = toPercent(e);
 
         if (drag) {
@@ -90,7 +101,7 @@
             const d = Math.max(1, Math.hypot(dx, dy));
             lookAt(dx / d * Math.min(9, d / 12), dy / d * Math.min(6, d / 12));
         }
-    });
+    }
 
     // ----- Drag end (or click) -----
     function endDrag() {
@@ -144,8 +155,17 @@
         }, 2200);
     }
 
+    // Pause the robot's animations (and waving) while it is off screen
+    let onScreen = true;
+    if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            onScreen = entries[0].isIntersecting;
+            stage.classList.toggle('is-offscreen', !onScreen);
+        }).observe(stage);
+    }
+
     setTimeout(wave, 1500);
-    setInterval(wave, 7000);
+    setInterval(function () { if (onScreen && !document.hidden) wave(); }, 7000);
 
     render(0);
 })();

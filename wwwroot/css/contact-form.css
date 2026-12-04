@@ -1,0 +1,83 @@
+/* =========================================================
+   contact-form.css: the "Send a message" section.
+   Uses the site's theme colours, so it works in dark and light.
+   ========================================================= */
+
+.cf-section {
+    margin-bottom: 64px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: 48px;
+    align-items: start;
+}
+.cf-info { display: flex; flex-direction: column; gap: 18px; padding-top: 8px; }
+.cf-social { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.cf-pill {
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px;
+    border-radius: 999px; border: 1px solid var(--border2); color: var(--text); font-size: 14px;
+    transition: color .3s ease, border-color .3s ease;
+}
+.cf-pill:hover { color: var(--accent); border-color: var(--accent-line); }
+
+.cf-card { border: 1px solid var(--border); border-radius: 20px; background: var(--surface); padding: 30px; }
+.cf-form { display: flex; flex-direction: column; gap: 18px; }
+.cf-form[hidden] { display: none; }
+
+/* Topic cards (real radio buttons, styled) */
+.cf-topics { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.cf-topics legend { padding: 0; margin-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--body); }
+.cf-topic {
+    position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    min-height: 64px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border2);
+    cursor: pointer; transition: border-color .25s ease, background-color .25s ease, box-shadow .25s ease;
+}
+.cf-topic:hover { border-color: var(--accent-line); }
+.cf-topic input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.cf-topic-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cf-topic-text b { font-size: 14px; font-weight: 600; color: var(--heading); }
+.cf-topic-text small { font-size: 12px; color: var(--muted); }
+.cf-topic i {
+    flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
+    border: 2px solid var(--border2); transition: border .25s ease;
+}
+.cf-topic:has(input:checked) { border-color: var(--accent); background: var(--tint); box-shadow: 0 0 0 3px var(--accent-halo); }
+.cf-topic:has(input:checked) i { border: 5px solid var(--accent); background: var(--bg); }
+.cf-topic:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Fields */
+.cf-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.cf-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 500; color: var(--body); }
+.cf-input {
+    width: 100%; box-sizing: border-box; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--border2); background: var(--bg); color: var(--heading);
+    font: 15px Inter, system-ui, sans-serif; outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease;
+}
+textarea.cf-input { resize: none; line-height: 1.5; }
+.cf-input::placeholder { color: var(--muted); opacity: .8; }
+.cf-input:focus { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-halo); }
+.cf-input.is-invalid { border-color: #F87171; }
+
+.cf-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.cf-error { margin: 0; padding: 10px 14px; border-radius: 10px; font-size: 14px; color: #FCA5A5; background: rgba(248, 113, 113, .08); border: 1px solid rgba(248, 113, 113, .3); }
+[data-theme="light"] .cf-error { color: #B91C1C; background: #FEF2F2; border-color: #FECACA; }
+
+.cf-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.cf-note { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+.cf-send { border: 0; cursor: pointer; }
+.cf-send[disabled] { opacity: .7; cursor: wait; transform: none; }
+
+/* Sent */
+.cf-done { min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; outline: none; }
+.cf-done[hidden] { display: none; }
+.cf-check { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: var(--tint); border: 1px solid var(--tint-border); }
+.cf-done .body { max-width: 360px; }
+
+@media (max-width: 960px) {
+    .cf-section { grid-template-columns: 1fr; gap: 28px; }
+}
+@media (max-width: 560px) {
+    .cf-topics, .cf-row { grid-template-columns: 1fr; }
+    .cf-card { padding: 22px 18px; }
+}

@@ -19,3 +19,71 @@
     [data-theme="dark"]  .nav-links { background: #0F172A; }
 }
 
+
+/* =========================================================
+   Smoothness: same look, less work for the browser
+   ========================================================= */
+
+/* Light theme background: the warm glow sits on its own fixed
+   layer instead of a "fixed" page background, so scrolling no
+   longer repaints the whole page. */
+[data-theme="light"] body {
+    background: #FFFFFF;
+    background-attachment: scroll;
+}
+[data-theme="light"] body::after {
+    inset: 0;
+    top: 0; right: 0; bottom: 0; left: 0;
+    width: auto; height: auto;
+    border-radius: 0;
+    filter: none;
+    animation: none;
+    z-index: -2;
+    background:
+        radial-gradient(ellipse 60% 45% at 85% 0%, var(--glow-amber), transparent 70%),
+        radial-gradient(ellipse 45% 40% at 0% 35%, var(--glow-amber-soft), transparent 70%),
+        radial-gradient(ellipse 40% 35% at 0% 100%, rgba(251, 191, 36, 0.08), transparent 70%),
+        radial-gradient(ellipse 50% 40% at 50% 100%, var(--glow-teal), transparent 70%),
+        linear-gradient(180deg, #FFFCF7 0%, #FFFFFF 40%, #FFFEFB 75%, #FFFBF4 100%);
+}
+[data-theme="light"] body::before { will-change: transform; }
+
+/* Light theme cards: no live blur behind every card (costly while
+   scrolling); a slightly more solid card keeps the same look. */
+[data-theme="light"] {
+    --surface: rgba(255, 255, 255, 0.86);
+}
+[data-theme="light"] .card,
+[data-theme="light"] .panel,
+[data-theme="light"] .skill-card,
+[data-theme="light"] .kpi {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+}
+
+/* Only animate what changes (instead of "all") */
+.chip, .dot-row, .step {
+    transition: background-color .2s ease, border-color .2s ease, color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+/* Scroll reveal runs on the GPU */
+.reveal:not(.is-visible) { will-change: opacity, transform; }
+
+/* Robot playground: pause its animations while it is off screen */
+.robot-stage.is-offscreen *,
+.robot-stage.is-offscreen { animation-play-state: paused !important; }
+.robot-stage { contain: layout paint; }
+
+/* Taps on phones feel instant */
+a, button, .chip, .dot-row, .step { touch-action: manipulation; }
+
+/* =========================================================
+   Navbar: theme colour on hover and for the section you are on
+   ========================================================= */
+.nav-links > a:not(.btn) {
+    transition: color .45s cubic-bezier(.25, .8, .25, 1);
+    will-change: color;
+}
+.nav-links > a:not(.btn):hover,
+.nav-links > a:not(.btn):focus-visible,
+.nav-links > a:not(.btn).is-current { color: var(--accent); }
