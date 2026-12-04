@@ -3,17 +3,11 @@ using Microsoft.AspNetCore.ResponseCompression;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Private settings (contact-form email password). This file is not on GitHub.
-builder.Configuration.AddJsonFile("appsettings.Secrets.json", optional: true, reloadOnChange: true);
-
 // MVC: controllers + Razor views
 builder.Services.AddControllersWithViews();
 
 // All portfolio content (papers, projects, skills...) lives in one service
 builder.Services.AddSingleton<PortfolioService>();
-
-// Contact form: sends visitor messages to your email
-builder.Services.AddSingleton<ContactMailer>();
 
 // Smaller downloads: gzip / brotli for HTML, CSS, JS and SVG
 builder.Services.AddResponseCompression(options =>

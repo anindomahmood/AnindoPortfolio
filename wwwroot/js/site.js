@@ -65,18 +65,81 @@
         timeline: 'timeline-list'
     };
 
+    // A sliding highlight that glides to the selected button
+    function addGlider(group, buttons) {
+        const glider = document.createElement('span');
+        glider.className = 'filter-glider';
+        glider.setAttribute('aria-hidden', 'true');
+        group.classList.add('has-glider');
+        group.prepend(glider);
+
+        function move(animate) {
+            const active = buttons.find(function (b) { return b.classList.contains('is-active'); });
+            if (!active) { glider.style.opacity = '0'; return; }
+            if (!animate) glider.style.transition = 'none';
+            glider.style.opacity = '1';
+            glider.style.width = active.offsetWidth + 'px';
+            glider.style.height = active.offsetHeight + 'px';
+            glider.style.transform = 'translate(' + active.offsetLeft + 'px, ' + active.offsetTop + 'px)';
+            if (!animate) { void glider.offsetWidth; glider.style.transition = ''; }
+        }
+        move(false);
+        window.addEventListener('resize', function () { move(false); });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { move(false); });
+        return move;
+    }
+
     document.querySelectorAll('[data-filter-group]').forEach(function (group) {
         const list = document.getElementById(filterTargets[group.dataset.filterGroup]);
         if (!list) return;
         const buttons = Array.from(group.querySelectorAll('[data-filter]'));
+        const moveGlider = addGlider(group, buttons);
+        let timer = null;
 
         buttons.forEach(function (btn) {
             btn.addEventListener('click', function () {
+                if (btn.classList.contains('is-active')) return;
                 setActive(buttons, btn);
+                moveGlider(true);
                 const value = btn.dataset.filter;
-                Array.from(list.children).forEach(function (item) {
-                    item.hidden = !(value === 'all' || item.dataset.key === value);
+                const items = Array.from(list.children);
+
+                // 1) fade out what is showing now
+                items.forEach(function (item) {
+                    if (!item.hidden) item.classList.add('filter-out');
                 });
+
+                // 2) then swap and fade the new items in, one after another.
+                //    The list's height glides to its new size, so the page
+                //    below does not jump.
+                clearTimeout(timer);
+                timer = setTimeout(function () {
+                    const fromH = list.offsetHeight;
+                    list.style.height = fromH + 'px';
+                    let n = 0;
+                    items.forEach(function (item) {
+                        item.classList.remove('filter-out', 'filter-in');
+                        item.style.animationDelay = '';
+                        const show = value === 'all' || item.dataset.key === value;
+                        item.hidden = !show;
+                        if (show) {
+                            void item.offsetWidth;   // restart the animation
+                            item.style.animationDelay = Math.min(n, 6) * 45 + 'ms';
+                            item.classList.add('filter-in');
+                            n++;
+                        }
+                    });
+                    list.style.height = 'auto';
+                    const toH = list.offsetHeight;
+                    list.style.height = fromH + 'px';
+                    void list.offsetHeight;
+                    list.classList.add('filter-resizing');
+                    list.style.height = toH + 'px';
+                    setTimeout(function () {
+                        list.classList.remove('filter-resizing');
+                        list.style.height = '';
+                    }, 420);
+                }, 180);
             });
         });
     });

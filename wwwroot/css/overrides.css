@@ -87,3 +87,33 @@ a, button, .chip, .dot-row, .step { touch-action: manipulation; }
 .nav-links > a:not(.btn):hover,
 .nav-links > a:not(.btn):focus-visible,
 .nav-links > a:not(.btn).is-current { color: var(--accent); }
+
+/* =========================================================
+   Filters (papers, projects, journey): smooth switching
+   ========================================================= */
+.has-glider { position: relative; isolation: isolate; }
+.filter-glider {
+    position: absolute; top: 0; left: 0; z-index: -1; pointer-events: none;
+    border-radius: 10px; background: var(--border);
+    transition: transform .45s cubic-bezier(.22, 1, .36, 1), width .45s cubic-bezier(.22, 1, .36, 1), height .45s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
+}
+.chip-row.has-glider .filter-glider { border-radius: 999px; background: var(--accent); }
+
+/* The glider draws the highlight, so the buttons only change text colour */
+.has-glider .seg,
+.has-glider .chip { position: relative; transition: color .35s ease, border-color .35s ease; }
+.has-glider .seg.is-active { background: transparent; }
+.has-glider .chip.is-active { background: transparent; border-color: transparent; }
+.has-glider .chip:not(.is-active) { background: transparent; }
+
+/* Cards fading out / in when the filter changes */
+.filter-out,
+.timeline li.filter-out { opacity: 0; transform: translateY(6px); transition: opacity .18s ease, transform .18s ease; }
+.filter-in,
+.timeline li.filter-in { animation: filterIn .45s cubic-bezier(.22, 1, .36, 1) both; }
+.filter-resizing { overflow: clip; overflow-clip-margin: 16px; transition: height .4s cubic-bezier(.22, 1, .36, 1); }
+
+/* Journey timeline: the line only runs as long as the items
+   (it used to stretch to the bottom of the section) */
+.timeline { align-self: start; }
+@keyframes filterIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
