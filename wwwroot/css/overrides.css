@@ -107,13 +107,60 @@ a, button, .chip, .dot-row, .step { touch-action: manipulation; }
 .has-glider .chip:not(.is-active) { background: transparent; }
 
 /* Cards fading out / in when the filter changes */
-.filter-out,
-.timeline li.filter-out { opacity: 0; transform: translateY(6px); transition: opacity .18s ease, transform .18s ease; }
 .filter-in,
-.timeline li.filter-in { animation: filterIn .45s cubic-bezier(.22, 1, .36, 1) both; }
-.filter-resizing { overflow: clip; overflow-clip-margin: 16px; transition: height .4s cubic-bezier(.22, 1, .36, 1); }
+.timeline li.filter-in { animation: filterIn .3s cubic-bezier(.22, 1, .36, 1) both; }
+.filter-resizing { overflow: clip; overflow-clip-margin: 16px; transition: height .28s cubic-bezier(.22, 1, .36, 1); }
+@keyframes filterIn { from { opacity: 0; transform: translate3d(-14px, 0, 0); } to { opacity: 1; transform: none; } }
 
 /* Journey timeline: the line only runs as long as the items
    (it used to stretch to the bottom of the section) */
 .timeline { align-self: start; }
-@keyframes filterIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+/* Contact: "Email me" and "LinkedIn" buttons the same size */
+.contact-btns .btn { width: 160px; justify-content: center; font-weight: 600; }
+@media (max-width: 560px) {
+    .contact-btns { flex-wrap: nowrap; }
+    .contact-btns .btn { width: auto; flex: 1 1 0; }
+}
+
+/* =========================================================
+   Hero: smaller gap under the navbar + heartbeat signature line
+   ========================================================= */
+.hero { padding-top: 40px; padding-bottom: 40px; align-items: stretch; }
+@media (max-width: 960px) { .hero { padding-top: 28px; } }
+
+/* Both hero columns end on the same line: no empty space under the stats */
+.hero-text { justify-content: space-between; }
+.hero-side .robot-stage { flex: 1 0 auto; }   /* if the text side is taller, Eco's playground grows to match */
+
+.pulse-sig { display: flex; align-items: center; gap: 14px; height: 40px; margin-bottom: -6px; }
+.pulse-label, .pulse-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; white-space: nowrap; }
+.pulse-label { letter-spacing: .14em; color: var(--accent); }
+.pulse-meta { color: var(--muted); }
+.pulse-svg { flex: 1 1 auto; min-width: 48px; height: 40px; overflow: visible; }
+
+.pulse-base { stroke: var(--border); stroke-width: 2; }
+.pulse-beat, .pulse-run { stroke: var(--amber); stroke-linecap: round; stroke-linejoin: round; }
+.pulse-beat { stroke-width: 2; opacity: .35; animation: pulseBeat 2.4s ease-in-out infinite; }
+.pulse-run {
+    stroke-width: 3;
+    stroke-dasharray: 18 112;
+    stroke-dashoffset: 30;
+    filter: drop-shadow(0 0 4px rgba(251, 191, 36, .85));
+    animation: pulseSweep 2.4s linear infinite;
+    will-change: stroke-dashoffset;
+}
+[data-theme="light"] .pulse-run { filter: drop-shadow(0 0 3px rgba(180, 83, 9, .45)); }
+
+@keyframes pulseSweep { from { stroke-dashoffset: 30; } to { stroke-dashoffset: -100; } }
+@keyframes pulseBeat { 0%, 100% { opacity: .35; } 45% { opacity: 1; } }
+
+/* Tablets and phones: drop the date so the line stays roomy */
+@media (max-width: 900px) { .pulse-meta { display: none; } }
+@media (max-width: 480px) { .pulse-label { font-size: 11px; letter-spacing: .1em; } }
+
+/* Visitors who turn animations off see a still line */
+@media (prefers-reduced-motion: reduce) {
+    .pulse-run { animation: none; stroke-dasharray: none; opacity: .0; }
+    .pulse-beat { animation: none; opacity: 1; }
+}

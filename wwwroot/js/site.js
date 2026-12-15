@@ -104,42 +104,35 @@
                 const value = btn.dataset.filter;
                 const items = Array.from(list.children);
 
-                // 1) fade out what is showing now
-                items.forEach(function (item) {
-                    if (!item.hidden) item.classList.add('filter-out');
-                });
-
-                // 2) then swap and fade the new items in, one after another.
-                //    The list's height glides to its new size, so the page
-                //    below does not jump.
+                // Swap right away (no waiting), then let the new items
+                // slide in from the left one after another, while the
+                // list's height glides to its new size.
                 clearTimeout(timer);
-                timer = setTimeout(function () {
-                    const fromH = list.offsetHeight;
-                    list.style.height = fromH + 'px';
-                    let n = 0;
-                    items.forEach(function (item) {
-                        item.classList.remove('filter-out', 'filter-in');
-                        item.style.animationDelay = '';
-                        const show = value === 'all' || item.dataset.key === value;
-                        item.hidden = !show;
-                        if (show) {
-                            void item.offsetWidth;   // restart the animation
-                            item.style.animationDelay = Math.min(n, 6) * 45 + 'ms';
-                            item.classList.add('filter-in');
-                            n++;
-                        }
-                    });
-                    list.style.height = 'auto';
-                    const toH = list.offsetHeight;
+                const fromH = list.offsetHeight;
+                let n = 0;
+                items.forEach(function (item) {
+                    item.classList.remove('filter-in');
+                    item.style.animationDelay = '';
+                    const show = value === 'all' || item.dataset.key === value;
+                    item.hidden = !show;
+                    if (show) {
+                        void item.offsetWidth;   // restart the animation
+                        item.style.animationDelay = Math.min(n, 4) * 35 + 'ms';
+                        item.classList.add('filter-in');
+                        n++;
+                    }
+                });
+                const toH = list.offsetHeight;
+                if (fromH !== toH) {
                     list.style.height = fromH + 'px';
                     void list.offsetHeight;
                     list.classList.add('filter-resizing');
                     list.style.height = toH + 'px';
-                    setTimeout(function () {
+                    timer = setTimeout(function () {
                         list.classList.remove('filter-resizing');
                         list.style.height = '';
-                    }, 420);
-                }, 180);
+                    }, 300);
+                }
             });
         });
     });
