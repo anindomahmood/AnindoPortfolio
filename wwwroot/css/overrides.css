@@ -109,7 +109,21 @@ a, button, .chip, .dot-row, .step { touch-action: manipulation; }
 /* Cards fading out / in when the filter changes */
 .filter-in,
 .timeline li.filter-in { animation: filterIn .3s cubic-bezier(.22, 1, .36, 1) both; }
-.filter-resizing { overflow: clip; overflow-clip-margin: 16px; transition: height .28s cubic-bezier(.22, 1, .36, 1); }
+/* While the list changes height, only the bottom edge is trimmed, so the
+   timeline dots that sit on the line are never cut (works on iPhone too) */
+.filter-resizing {
+    overflow: visible;
+    -webkit-clip-path: inset(-8px -40px 0 -48px);
+    clip-path: inset(-8px -40px 0 -48px);
+    transition: height .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Timeline: the text slides in, but the dot stays fixed on the line */
+.timeline li.filter-in::before {
+    animation: dotStay .3s cubic-bezier(.22, 1, .36, 1) both;
+    animation-delay: inherit;
+}
+@keyframes dotStay { from { transform: translate3d(14px, 0, 0); } to { transform: none; } }
 @keyframes filterIn { from { opacity: 0; transform: translate3d(-14px, 0, 0); } to { opacity: 1; transform: none; } }
 
 /* Journey timeline: the line only runs as long as the items
